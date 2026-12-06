@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de Estacionamiento | Hindú</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #e9eff5;
+  color: #183a5a;
+  margin: 0;
+  padding: 18px;
+}
+
+main {
+  max-width: 500px;
+  margin: auto;
+}
+
+h1 { font-size: 25px; }
+h2 { font-size: 19px; }
+
+.card {
+  background: #e9eff5;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 18px 0;
+  box-shadow: 7px 7px 15px #c8d2dd,
+             -7px -7px 15px #ffffff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  padding: 15px;
+  border-radius: 14px;
+  box-shadow: inset 3px 3px 7px #c8d2dd,
+              inset -3px -3px 7px #ffffff;
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 8px;
+}
+
+button, select, input {
+  width: 100%;
+  padding: 15px;
+  margin: 7px 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  background: #194d79;
+  color: white;
+  font-weight: bold;
+}
+
+select, input {
+  border: 1px solid #b9c8d6;
+  background: white;
+}
+
+small { color: #61768a; }
+
+.movimiento {
+  border-bottom: 1px solid #c5d0db;
+  padding: 12px 0;
+}
+
+.anular {
+  width: auto;
+  padding: 7px 12px;
+  background: #a63e3e;
+  font-size: 13px;
+}
+
+footer {
+  font-size: 12px;
+  color: #61768a;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<small>HINDÚ CLUB · CONTROL DE ACCESO</small>
+<h1>🚗 Estacionamiento</h1>
+
+<section class="card">
+  <h2>Resumen diario</h2>
+
+  <input type="date" id="fecha">
+
+  <div class="grid">
+    <div class="stat">
+      <small>Vehículos pagos</small>
+      <strong id="autos">0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Recaudación</small>
+      <strong id="total">$0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Efectivo</small>
+      <strong id="efectivo">$0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Mercado Pago</small>
+      <strong id="mercadopago">$0</strong>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Registrar ingreso</h2>
+
+  <label>Medio de pago</label>
+
+  <select id="metodo">
+    <option value="Efectivo">Efectivo</option>
+    <option value="Mercado Pago">Mercado Pago</option>
+    <option value="Exento">Exento</option>
+  </select>
+
+  <label>Número de comprobante</label>
+  <input id="comprobante" placeholder="Opcional">
+
+  <p>Tarifa: <strong>$10.000</strong></p>
+
+  <button onclick="registrar()">
+    + Registrar vehículo
+  </button>
+
+  <p id="mensaje"></p>
+</section>
+
+<section class="card">
+  <h2>Movimientos del día</h2>
+
+  <div id="movimientos"></div>
+
+  <button onclick="exportar()">
+    Descargar respaldo CSV
+  </button>
+</section>
+
+<footer>
+  Versión inicial. Los datos se guardan
+  solamente en este navegador.
+  Exportá un respaldo todos los días.
+  No borres los datos del navegador.
+</footer>
+
+</main>
+
+<script>
+const CLAVE = "hindu-estacionamiento-v1";
+const TARIFA = 10000;
+
+let registros = [];
+
+try {
+  registros = JSON.parse(
+    localStorage.getItem(CLAVE) || "[]"
+  );
+  if (!Array.isArray(registr
